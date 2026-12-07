@@ -10,12 +10,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <title>Wielki Pożeracz</title>
-
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:#17121b;
@@ -25,7 +25,9 @@ body{
   overflow:hidden;
   touch-action:none;
 }
-h1{color:#d89b50;margin:7px;font-size:clamp(20px,4vw,32px)}
+
+h1{color:#d89b50;margin:7px}
+
 #hud{
   display:flex;
   justify-content:space-around;
@@ -37,6 +39,7 @@ h1{color:#d89b50;margin:7px;font-size:clamp(20px,4vw,32px)}
   font-weight:bold;
   font-size:14px;
 }
+
 .bar{
   width:17%;
   min-width:65px;
@@ -46,9 +49,11 @@ h1{color:#d89b50;margin:7px;font-size:clamp(20px,4vw,32px)}
   border-radius:12px;
   overflow:hidden;
 }
+
 #healthBar{height:100%;width:100%;background:#27c65b}
 #bossBar{height:100%;width:100%;background:#e22}
 #bossHealth{display:none}
+
 #progress{
   width:17%;
   min-width:65px;
@@ -56,9 +61,10 @@ h1{color:#d89b50;margin:7px;font-size:clamp(20px,4vw,32px)}
   background:#30252a;
   border:2px solid #d5a16b;
   border-radius:15px;
-  position:relative;
 }
+
 #bar{height:100%;width:0%;background:#75401d}
+
 #game{
   display:block;
   margin:auto;
@@ -68,37 +74,111 @@ h1{color:#d89b50;margin:7px;font-size:clamp(20px,4vw,32px)}
   max-height:72vh;
   touch-action:none;
 }
+
 #overlay{
   position:fixed;
   inset:0;
-  background:#000d;
+  background:radial-gradient(ellipse at center,#38202c 0%,#100b12 80%);
   display:flex;
   align-items:center;
   justify-content:center;
   z-index:10;
-  padding:15px;
+  padding:12px;
+  overflow-y:auto;
 }
+
 .panel{
-  background:#302333;
-  border:4px solid #a76b37;
+  width:100%;
+  max-width:560px;
+  max-height:95vh;
+  overflow-y:auto;
+  background:linear-gradient(145deg,#30202d,#17121b);
+  border:3px solid #a76b37;
   border-radius:20px;
-  padding:20px;
-  max-width:540px;
-  max-height:90vh;
-  overflow:auto;
+  padding:22px;
+  box-shadow:0 0 35px #a33b2866;
 }
+
+.menuTitle{
+  color:#e4a35e;
+  font-size:clamp(27px,6vw,43px);
+  text-shadow:0 0 15px #b34b27;
+  margin:5px 0;
+}
+
+.menuSubtitle{
+  color:#e34c3d;
+  letter-spacing:2px;
+  font-size:17px;
+}
+
+.menuDivider{
+  border:0;
+  border-top:1px solid #75452f;
+  margin:17px 0;
+}
+
+.difficultyGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:16px 0;
+}
+
 button{
   background:#a76b37;
   color:white;
   border:0;
-  padding:13px 22px;
-  font-size:18px;
+  padding:13px 15px;
+  font-size:17px;
   font-weight:bold;
   border-radius:10px;
   cursor:pointer;
-  touch-action:none;
+  touch-action:manipulation;
 }
+
+.difficultyButton{
+  min-height:78px;
+  padding:9px 5px;
+  border:2px solid #ffffff22;
+  transition:0.2s;
+}
+
+.difficultyButton small{
+  font-size:12px;
+}
+
+.difficultyButton.selected{
+  border:3px solid white;
+  filter:brightness(1.3);
+  box-shadow:0 0 15px #ffffff55;
+  transform:scale(1.02);
+}
+
+.easy{background:#28643b}
+.normal{background:#927025}
+.hard{background:#9c352b}
+.hell{background:#63276c}
+
+.startButton{
+  width:100%;
+  background:linear-gradient(90deg,#8b291f,#d35b27);
+  border:2px solid #e6a05c;
+  font-size:19px;
+  padding:16px;
+  margin-top:10px;
+  box-shadow:0 0 18px #a33b2855;
+}
+
+.menuDescription{
+  color:#d8c6c1;
+  text-align:left;
+  line-height:1.5;
+  font-size:14px;
+}
+
 #bossName{display:none;color:#ff3b32}
+
 #mobileControls{
   display:none;
   position:fixed;
@@ -111,11 +191,13 @@ button{
   padding:0 15px;
   pointer-events:none;
 }
+
 .controlGroup{
   display:flex;
   gap:10px;
   pointer-events:auto;
 }
+
 .controlButton{
   width:65px;
   height:65px;
@@ -124,20 +206,19 @@ button{
   border:2px solid #fff8;
   color:white;
   font-size:25px;
-  font-weight:bold;
   display:flex;
   justify-content:center;
   align-items:center;
   user-select:none;
   -webkit-user-select:none;
 }
+
 #aimPad{
   width:100px;
   height:100px;
   border-radius:50%;
   background:#276b8dcc;
   border:3px solid #ffffff99;
-  color:white;
   display:flex;
   justify-content:center;
   align-items:center;
@@ -147,10 +228,18 @@ button{
   user-select:none;
   touch-action:none;
 }
-@media (pointer:coarse){
+
+@media(pointer:coarse){
   #mobileControls{display:flex}
   #game{max-height:62vh}
   #hud{font-size:12px}
+}
+
+@media(max-height:650px){
+  .panel{padding:13px}
+  .menuDivider{margin:9px 0}
+  .menuDescription{font-size:12px}
+  .difficultyButton{min-height:65px}
 }
 </style>
 </head>
@@ -164,7 +253,9 @@ button{
   <div id="progress"><div id="bar"></div></div>
   <span>❤️ ŻYCIE</span>
   <div class="bar"><div id="healthBar"></div></div>
-  <div id="bossHealth" class="bar"><div id="bossBar"></div></div>
+  <div id="bossHealth" class="bar">
+    <div id="bossBar"></div>
+  </div>
   <span id="bossName">👑 KRÓL KUPY</span>
 </div>
 
@@ -180,15 +271,109 @@ button{
 
 <div id="overlay">
   <div class="panel" id="panel">
-    <h1>💩 WIELKI POŻERACZ 💩</h1>
-    <h2>Misja: nakarm chłopaka!</h2>
-    <p>⬅️ ➡️ lub A / D – poruszanie się.</p>
-    <p>Łap spadające kupy i unikaj przeszkód.</p>
-    <p>Myszka – celowanie, lewy przycisk – strzelanie.</p>
-    <p>Na telefonie używaj przycisków na dole ekranu.</p>
-    <p>Po zebraniu 20 kup pojawi się boss.</p>
-    <p>💚 Zielone kupy leczą, a karabin daje potrójne obrażenia!</p>
-    <button onclick="startGame()">ROZPOCZNIJ GRĘ</button>
+
+    <h1 class="menuTitle">💀 WIELKI POŻERACZ 💀</h1>
+
+    <h2 class="menuSubtitle">
+      NADCHODZI COŚ OKROPNEGO...
+    </h2>
+
+    <p style="color:#c6a9a0">
+      Przetrwaj. Pożeraj. Pokonaj Króla Kupy.
+    </p>
+
+    <hr class="menuDivider">
+
+    <h2 style="color:#e5a15b">
+      ⚔ WYBIERZ POZIOM TRUDNOŚCI
+    </h2>
+
+    <div class="difficultyGrid">
+
+      <button class="difficultyButton easy"
+        id="easyBtn"
+        onclick="setDifficulty('easy')">
+        🟢 ŁATWY
+        <br><small>×0.75</small>
+        <br><small>Powolny spadek</small>
+      </button>
+
+      <button class="difficultyButton normal selected"
+        id="normalBtn"
+        onclick="setDifficulty('normal')">
+        🟡 ŚREDNI
+        <br><small>×1.00</small>
+        <br><small>Normalna prędkość</small>
+      </button>
+
+      <button class="difficultyButton hard"
+        id="hardBtn"
+        onclick="setDifficulty('hard')">
+        🔴 TRUDNY
+        <br><small>×1.33</small>
+        <br><small>Szybki spadek</small>
+      </button>
+
+      <button class="difficultyButton hell"
+        id="hellBtn"
+        onclick="setDifficulty('hell')">
+        💀 PIEKIELNY
+        <br><small>×1.66</small>
+        <br><small>Ekstremalna prędkość</small>
+      </button>
+
+    </div>
+
+    <hr class="menuDivider">
+
+    <h2 style="color:#e5a15b">
+      📜 ZASADY PRZETRWANIA
+    </h2>
+
+    <div class="menuDescription">
+
+      <p>
+        <b>🏃 RUCH:</b>
+        Używaj A/D lub strzałek, aby poruszać się
+        w lewo i prawo. Na telefonie korzystaj
+        z przycisków na dole ekranu.
+      </p>
+
+      <p>
+        <b>💩 PRZETRWANIE:</b>
+        Łap spadające kupy i unikaj niebezpiecznych
+        przeszkód.
+      </p>
+
+      <p>
+        <b>💚 LECZENIE:</b>
+        Zielone bonusy przywracają zdrowie.
+      </p>
+
+      <p>
+        <b>🔫 BROŃ:</b>
+        Podczas walki z bossem szukaj karabinu.
+        Ulepszona broń zadaje potrójne obrażenia.
+      </p>
+
+      <p>
+        <b>👑 OSTATECZNA WALKA:</b>
+        Zbierz 20 kup, aby obudzić Króla Kupy.
+        Pokonaj obie jego fazy!
+      </p>
+
+    </div>
+
+    <hr class="menuDivider">
+
+    <h2 style="color:#d94b3e">
+      ☠ CZY JESTEŚ GOTOWY?
+    </h2>
+
+    <button class="startButton" onclick="startGame()">
+      ☠ ROZPOCZNIJ KOSZMAR ☠
+    </button>
+
   </div>
 </div>
 
@@ -197,7 +382,43 @@ const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 const W=900,H=600;
 
-let player={x:430,y:490,w:45,h:90,speed:7,hp:100};
+/* POZIOMY TRUDNOŚCI */
+
+let difficulty="normal";
+
+const difficultyMultipliers={
+  easy:0.75,
+  normal:1.00,
+  hard:1.33,
+  hell:1.66
+};
+
+function setDifficulty(level){
+  difficulty=level;
+
+  const buttons={
+    easy:"easyBtn",
+    normal:"normalBtn",
+    hard:"hardBtn",
+    hell:"hellBtn"
+  };
+
+  Object.keys(buttons).forEach(key=>{
+    document.getElementById(buttons[key])
+      .classList.toggle("selected",key===level);
+  });
+}
+
+/* GRACZ */
+
+let player={
+  x:430,
+  y:490,
+  w:45,
+  h:90,
+  speed:7,
+  hp:100
+};
 
 let poops=[];
 let bullets=[];
@@ -255,7 +476,10 @@ function resetBossShooting(){
   bossShotsLeft=0;
 }
 
+/* START GRY */
+
 function startGame(){
+
   if(animationId!==null){
     cancelAnimationFrame(animationId);
     animationId=null;
@@ -288,10 +512,16 @@ function startGame(){
   attack=null;
   nextAttack=0;
   eating=false;
+  eatTimer=0;
   bossPhase=1;
 
   transition=0;
   transitionParticles=[];
+
+  bossX=380;
+  bossDir=1;
+
+  lastShot=0;
 
   resetBossShooting();
   stopAim();
@@ -300,11 +530,12 @@ function startGame(){
   document.getElementById("bossHealth").style.display="none";
   document.getElementById("overlay").style.display="none";
 
-  document.getElementById("panel").innerHTML="";
-
   updateHUD();
+
   animationId=requestAnimationFrame(loop);
 }
+
+/* STEROWANIE KLAWIATURĄ */
 
 document.addEventListener("keydown",e=>{
   keys[e.key.toLowerCase()]=true;
@@ -319,8 +550,11 @@ window.addEventListener("blur",()=>{
   stopAim();
 });
 
+/* MYSZKA */
+
 function updateMouse(e){
   const r=canvas.getBoundingClientRect();
+
   mouse.x=(e.clientX-r.left)*W/r.width;
   mouse.y=(e.clientY-r.top)*H/r.height;
 }
@@ -332,22 +566,34 @@ canvas.addEventListener("mousedown",e=>{
   if(e.button===0)fireBullet();
 });
 
+/* TELEFON */
+
 canvas.addEventListener("touchstart",e=>{
   if(e.target===canvas){
     const t=e.touches[0];
     const r=canvas.getBoundingClientRect();
+
     mouse.x=(t.clientX-r.left)*W/r.width;
     mouse.y=(t.clientY-r.top)*H/r.height;
   }
 },{passive:true});
 
+/* HUD */
+
 function updateHUD(){
   document.getElementById("score").textContent=score;
-  document.getElementById("bar").style.width=Math.min(score/20*100,100)+"%";
-  document.getElementById("healthBar").style.width=player.hp+"%";
+
+  document.getElementById("bar").style.width=
+    Math.min(score/20*100,100)+"%";
+
+  document.getElementById("healthBar").style.width=
+    player.hp+"%";
+
   document.getElementById("bossBar").style.width=
     Math.max(0,bossHP/bossMax*100)+"%";
 }
+
+/* OBRAŻENIA */
 
 function damage(amount){
   if(gameOver)return;
@@ -357,6 +603,8 @@ function damage(amount){
 
   if(player.hp<=0)lose();
 }
+
+/* PRZEGRANA */
 
 function lose(){
   running=false;
@@ -371,17 +619,31 @@ function lose(){
   document.getElementById("overlay").style.display="flex";
 
   document.getElementById("panel").innerHTML=`
-    <h1 style="color:red;font-size:40px">KONIEC GRY!</h1>
+    <h1 style="color:red;font-size:40px">
+      KONIEC GRY!
+    </h1>
+
     <h2>💀 CHŁOPAK NIE WYTRZYMAŁ!</h2>
+
     <p>Zjedzone kupy: ${score}</p>
-    <button onclick="startGame()">SPRÓBUJ PONOWNIE</button>
+
+    <p>Poziom trudności:
+    ${difficulty.toUpperCase()}</p>
+
+    <button onclick="startGame()">
+      SPRÓBUJ PONOWNIE
+    </button>
   `;
 }
 
+/* STRZELANIE */
+
 function fireBullet(){
+
   if(!boss||!running||gameOver||transition>0)return;
 
   const now=Date.now();
+
   if(now-lastShot<180)return;
 
   const sx=player.x+player.w/2;
@@ -389,6 +651,7 @@ function fireBullet(){
 
   let dx=mouse.x-sx;
   let dy=mouse.y-sy;
+
   let len=Math.hypot(dx,dy)||1;
 
   bullets.push({
@@ -402,7 +665,10 @@ function fireBullet(){
   lastShot=now;
 }
 
+/* RYSOWANIE GRACZA */
+
 function drawPlayer(){
+
   ctx.save();
   ctx.translate(player.x+23,player.y+40);
 
@@ -414,6 +680,7 @@ function drawPlayer(){
   ctx.fillRect(-19,-10,38,43);
 
   ctx.fillStyle="#e9b58a";
+
   ctx.beginPath();
   ctx.arc(0,-23,18,0,Math.PI*2);
   ctx.fill();
@@ -456,7 +723,10 @@ function drawPoop(x,y,size=25){
   ctx.fillText("💩",x,y);
 }
 
+/* BOSS */
+
 function drawBoss(){
+
   ctx.fillStyle=bossPhase===2?"#9b2516":"#64251c";
 
   ctx.beginPath();
@@ -464,20 +734,28 @@ function drawBoss(){
   ctx.fill();
 
   ctx.font=bossPhase===2?"90px Arial":"75px Arial";
-  ctx.fillText(bossPhase===2?"👹":"💩",bossX+25,115);
+
+  ctx.fillText(
+    bossPhase===2?"👹":"💩",
+    bossX+25,115
+  );
 
   ctx.font="35px Arial";
   ctx.fillText("👑",bossX+40,35);
 
   ctx.fillStyle="white";
   ctx.font="22px Arial";
+
   ctx.fillText(
     bossPhase===2?"KRÓL KUPY - FURIA":"KRÓL KUPY",
     bossX-15,175
   );
 }
 
+/* ROZPOCZĘCIE WALKI Z BOSSEM */
+
 function startBoss(){
+
   boss=true;
   running=false;
 
@@ -491,25 +769,34 @@ function startBoss(){
   document.getElementById("bossHealth").style.display="block";
 
   document.getElementById("panel").innerHTML=`
+
     <h1 style="color:red">👑 KRÓL KUPY 👑</h1>
+
     <h2>PIERWSZA FAZA!</h2>
+
     <p>Celuj i strzelaj, aby pokonać bossa!</p>
     <p>Boss strzela seriami po 3 pociski.</p>
     <p>Gdy boss straci połowę życia, pojawi się karabin!</p>
+
     <button onclick="resumeBoss()">WALCZ!</button>
   `;
 
   document.getElementById("overlay").style.display="flex";
+
   draw();
 }
 
 function resumeBoss(){
   document.getElementById("overlay").style.display="none";
+
   running=true;
   animationId=requestAnimationFrame(loop);
 }
 
+/* DRUGA FAZA */
+
 function secondPhase(){
+
   bossPhase=2;
 
   bossHP=720;
@@ -529,17 +816,22 @@ function secondPhase(){
   updateHUD();
 }
 
+/* EFEKT PRZEJŚCIA */
+
 function phaseExplosion(){
+
   transition=100;
 
   bossPoops=[];
   bullets=[];
   attack=null;
+
   stopAim();
 
   transitionParticles=[];
 
   for(let i=0;i<130;i++){
+
     transitionParticles.push({
       x:bossX+65,
       y:95,
@@ -551,7 +843,10 @@ function phaseExplosion(){
   }
 }
 
+/* ZWYCIĘSTWO */
+
 function win(){
+
   running=false;
   gameOver=true;
   stopAim();
@@ -564,25 +859,40 @@ function win(){
   document.getElementById("overlay").style.display="flex";
 
   document.getElementById("panel").innerHTML=`
-    <h1 style="font-size:40px;color:#ffd34e">ZWYCIĘSTWO!</h1>
+
+    <h1 style="font-size:40px;color:#ffd34e">
+      ZWYCIĘSTWO!
+    </h1>
+
     <h2>👑 KRÓL KUPY POKONANY! 👑</h2>
+
     <p>Obie fazy zostały pokonane!</p>
+
     <p>💩 WIELKIE ZWYCIĘSTWO! 💩</p>
-    <button onclick="startGame()">ZAGRAJ PONOWNIE</button>
+
+    <button onclick="startGame()">
+      ZAGRAJ PONOWNIE
+    </button>
   `;
 }
 
+/* ATAKI BOSSA */
+
 function beginAttack(){
+
   let type=Math.random()<0.5?"flood":"hand";
 
   if(type==="flood"){
+
     attack={
       type,
       side:Math.random()<0.5?"left":"right",
       phase:"warning",
       timer:90
     };
+
   }else{
+
     attack={
       type,
       x:100+Math.random()*650,
@@ -593,46 +903,60 @@ function beginAttack(){
 }
 
 function updateAttack(){
+
   if(!attack)return;
 
   attack.timer--;
 
   if(attack.phase==="warning"&&attack.timer<=0){
+
     attack.phase="active";
+
     attack.timer=attack.type==="flood"?110:65;
   }
 
   if(attack.phase==="active"){
+
     if(attack.type==="flood"){
+
       let inArea=attack.side==="left"
         ?player.x<450
         :player.x>450;
 
       if(inArea&&frame%18===0)damage(6);
+
     }else if(
       Math.abs(player.x+player.w/2-attack.x)<85&&
       frame%15===0
     ){
+
       damage(9);
     }
   }
 
   if(attack&&attack.timer<=0&&attack.phase==="active"){
+
     attack=null;
     nextAttack=frame+120+Math.random()*100;
   }
 }
 
 function drawAttack(){
+
   if(!attack)return;
 
   if(attack.phase==="warning"){
+
     ctx.fillStyle="rgba(255,0,0,0.5)";
 
     if(attack.type==="flood"){
-      ctx.fillRect(attack.side==="left"?0:450,0,450,H);
+      ctx.fillRect(
+        attack.side==="left"?0:450,
+        0,450,H
+      );
     }else{
       ctx.fillRect(attack.x-90,450,180,150);
+
       ctx.font="70px Arial";
       ctx.fillText("✊",attack.x-40,490);
     }
@@ -642,6 +966,7 @@ function drawAttack(){
     ctx.fillText("UWAGA! ATAK!",W/2-90,300);
 
   }else if(attack.type==="flood"){
+
     let x=attack.side==="left"?0:450;
 
     ctx.fillStyle="#75401d";
@@ -650,7 +975,9 @@ function drawAttack(){
     for(let i=0;i<45;i++){
       drawPoop(x+(i*137)%450,(i*113+frame*9)%600,38);
     }
+
   }else{
+
     ctx.font="180px Arial";
     ctx.fillText("✊",attack.x-90,580);
 
@@ -659,7 +986,10 @@ function drawAttack(){
   }
 }
 
+/* GÓRY I PRZESZKODY */
+
 function spawnMountain(){
+
   mountains.push({
     x:70+Math.random()*730,
     phase:"warning",
@@ -669,7 +999,9 @@ function spawnMountain(){
 }
 
 function updateMountains(){
+
   mountains.forEach(m=>{
+
     m.timer--;
 
     if(m.phase==="warning"&&m.timer<=0){
@@ -682,6 +1014,7 @@ function updateMountains(){
       !m.hit&&
       Math.abs(player.x+player.w/2-m.x)<75
     ){
+
       damage(18);
       m.hit=true;
     }
@@ -691,16 +1024,22 @@ function updateMountains(){
 }
 
 function drawMountains(){
+
   mountains.forEach(m=>{
+
     if(m.phase==="warning"){
+
       ctx.fillStyle="rgba(255,0,0,0.55)";
       ctx.fillRect(m.x-65,480,130,100);
 
       ctx.fillStyle="white";
       ctx.font="35px Arial";
       ctx.fillText("⚠️",m.x-20,475);
+
     }else{
+
       ctx.fillStyle="#603018";
+
       ctx.beginPath();
       ctx.moveTo(m.x-75,575);
       ctx.lineTo(m.x-55,490);
@@ -716,7 +1055,10 @@ function drawMountains(){
   });
 }
 
+/* WIELKA KOLUMNA */
+
 function spawnPillar(){
+
   if(pillarActive)return;
 
   pillarActive=true;
@@ -733,6 +1075,7 @@ function spawnPillar(){
 }
 
 function drawPillar(p){
+
   ctx.fillStyle="#542b12";
   ctx.fillRect(p.x,p.y,p.width,p.height);
 
@@ -740,6 +1083,7 @@ function drawPillar(p){
   ctx.fillRect(p.x+8,p.y,p.width-16,p.height);
 
   for(let i=0;i<100;i++){
+
     let px=p.x+((i*73+frame*3)%Math.max(1,p.width-25));
     let py=p.y+((i*137+frame*5)%Math.max(1,p.height-20));
 
@@ -749,12 +1093,14 @@ function drawPillar(p){
 }
 
 function updatePillars(){
+
   for(let i=poops.length-1;i>=0;i--){
+
     let p=poops[i];
 
     if(p.type!=="sraczka")continue;
 
-    p.y+=p.speed;
+    p.y+=p.speed*difficultyMultipliers[difficulty];
 
     if(
       !p.hit&&
@@ -763,18 +1109,23 @@ function updatePillars(){
       p.y+p.height>player.y&&
       p.y<player.y+player.h
     ){
+
       p.hit=true;
       damage(18);
     }
 
     if(p.y>=H){
+
       poops.splice(i,1);
       pillarActive=false;
     }
   }
 }
 
+/* LECZENIE */
+
 function spawnHealingPoop(){
+
   healingPoops.push({
     x:40+Math.random()*800,
     y:535,
@@ -783,19 +1134,23 @@ function spawnHealingPoop(){
 }
 
 function updateHealingPoops(){
+
   if(frame%500===0&&healingPoops.length<2){
     spawnHealingPoop();
   }
 
   healingPoops.forEach(p=>{
+
     p.life--;
 
     const closeX=Math.abs(player.x+player.w/2-p.x)<38;
     const closeY=Math.abs(player.y+player.h-p.y)<65;
 
     if(closeX&&closeY){
+
       player.hp=Math.min(100,player.hp+25);
       updateHUD();
+
       p.life=0;
     }
   });
@@ -804,15 +1159,21 @@ function updateHealingPoops(){
 }
 
 function drawHealingPoops(){
+
   healingPoops.forEach(p=>{
+
     ctx.font="32px Arial";
     ctx.fillText("💚",p.x-12,p.y);
+
     ctx.font="22px Arial";
     ctx.fillText("💩",p.x+12,p.y+5);
   });
 }
 
+/* KARABIN */
+
 function spawnRifle(){
+
   if(rifle||hasRifle||rifleDropped)return;
 
   rifleDropped=true;
@@ -824,18 +1185,21 @@ function spawnRifle(){
 }
 
 function updateRifle(){
+
   if(!rifle)return;
 
   const closeX=Math.abs(player.x+player.w/2-rifle.x)<48;
   const closeY=Math.abs(player.y+player.h-rifle.y)<65;
 
   if(closeX&&closeY){
+
     hasRifle=true;
     rifle=null;
   }
 }
 
 function drawRifle(){
+
   if(!rifle)return;
 
   ctx.font="38px Arial";
@@ -846,7 +1210,10 @@ function drawRifle(){
   ctx.fillText("KARABIN",rifle.x-25,rifle.y+18);
 }
 
+/* POMOCNICY BOSSA */
+
 function spawnMinion(){
+
   minions.push({
     x:Math.random()*800+30,
     y:Math.random()*120+210,
@@ -857,13 +1224,16 @@ function spawnMinion(){
 }
 
 function updateMinions(){
+
   if(frame%180===0&&minions.length<4){
     spawnMinion();
   }
 
   minions.forEach(m=>{
+
     const dx=player.x+player.w/2-m.x;
     const dy=player.y+player.h/2-m.y;
+
     const dist=Math.hypot(dx,dy)||1;
 
     m.x+=dx/dist*m.speed;
@@ -872,6 +1242,7 @@ function updateMinions(){
     m.cooldown--;
 
     if(dist<55&&m.cooldown<=0){
+
       damage(7);
       m.cooldown=45;
     }
@@ -881,27 +1252,37 @@ function updateMinions(){
 }
 
 function drawMinions(){
+
   minions.forEach(m=>{
+
     ctx.font="38px Arial";
     ctx.fillText("👾",m.x-18,m.y+12);
   });
 }
 
+/* EFEKT WYBUCHU */
+
 function drawExplosion(){
+
   transitionParticles.forEach(p=>{
+
     ctx.font=p.size+"px Arial";
     ctx.fillText("💩",p.x,p.y);
   });
 }
 
 function updateExplosion(){
+
   transition--;
 
   transitionParticles.forEach(p=>{
+
     p.x+=p.vx;
     p.y+=p.vy;
+
     p.vx*=0.98;
     p.vy*=0.98;
+
     p.life--;
   });
 
@@ -916,37 +1297,52 @@ function updateExplosion(){
   }
 }
 
+/* STRZELANIE BOSSA */
+
 function updateBossShooting(){
+
   if(bossShootTimer>0){
     bossShootTimer--;
     return;
   }
 
   if(bossShootState==="waiting"){
+
     bossShootState="burst";
     bossShotsLeft=3;
   }
 
   if(bossShootState==="burst"){
+
     bossPoops.push({
+
       x:bossX+65,
       y:170,
-      speed:5+Math.random()*2+(bossPhase===2?1:0),
+
+      speed:(5+Math.random()*2+(bossPhase===2?1:0))
+        *difficultyMultipliers[difficulty],
+
       dx:(player.x-bossX)/100
     });
 
     bossShotsLeft--;
 
     if(bossShotsLeft>0){
+
       bossShootTimer=18;
+
     }else{
+
       bossShootState="waiting";
       bossShootTimer=150;
     }
   }
 }
 
+/* RYSOWANIE CAŁEJ GRY */
+
 function draw(){
+
   ctx.clearRect(0,0,W,H);
 
   ctx.fillStyle="#403020";
@@ -956,6 +1352,7 @@ function draw(){
   drawAttack();
 
   poops.forEach(p=>{
+
     if(p.type==="sraczka"){
       drawPillar(p);
     }else{
@@ -970,6 +1367,7 @@ function draw(){
   bossPoops.forEach(p=>drawPoop(p.x,p.y,38));
 
   bullets.forEach(b=>{
+
     ctx.font="30px Arial";
     ctx.fillText(b.green?"💚":"💨",b.x-12,b.y+10);
   });
@@ -977,14 +1375,21 @@ function draw(){
   drawPlayer();
 
   if(boss)drawBoss();
+
   if(transition>0)drawExplosion();
 }
 
+/* GŁÓWNA PĘTLA GRY */
+
 function loop(){
+
   animationId=null;
+
   if(!running)return;
 
   frame++;
+
+  /* RUCH GRACZA */
 
   if(keys["arrowleft"]||keys["a"]){
     player.x-=player.speed;
@@ -996,24 +1401,35 @@ function loop(){
 
   player.x=Math.max(0,Math.min(W-player.w,player.x));
 
+  /* ZWYKŁA ROZGRYWKA */
+
   if(!boss){
 
     if(frame%20===0){
+
       if(Math.random()<0.18){
+
         if(!pillarActive)spawnPillar();
+
       }else{
+
         poops.push({
+
           x:Math.random()*(W-40),
           y:-20,
+
           speed:3+Math.random()*3,
+
           type:"normal"
         });
       }
     }
 
     poops.forEach(p=>{
+
       if(p.type==="normal"){
-        p.y+=p.speed;
+
+        p.y+=p.speed*difficultyMultipliers[difficulty];
 
         if(
           p.y>player.y&&
@@ -1021,7 +1437,9 @@ function loop(){
           p.x>player.x-15&&
           p.x<player.x+player.w+15
         ){
+
           p.y=1000;
+
           score++;
 
           eating=true;
@@ -1043,23 +1461,37 @@ function loop(){
     updatePillars();
 
     if(eatTimer>0){
+
       eatTimer--;
+
     }else{
+
       eating=false;
     }
 
-    if(frame%90===0&&Math.random()<0.95)spawnMountain();
-    if(frame%160===0&&Math.random()<0.75)spawnMountain();
+    if(frame%90===0&&Math.random()<0.95){
+      spawnMountain();
+    }
+
+    if(frame%160===0&&Math.random()<0.75){
+      spawnMountain();
+    }
 
     updateMountains();
 
   }else{
 
+    /* FAZY BOSSA */
+
     if(transition>0){
+
       updateExplosion();
       draw();
 
-      if(running)animationId=requestAnimationFrame(loop);
+      if(running){
+        animationId=requestAnimationFrame(loop);
+      }
+
       return;
     }
 
@@ -1072,6 +1504,7 @@ function loop(){
     updateBossShooting();
 
     bossPoops.forEach(p=>{
+
       p.y+=p.speed;
       p.x+=p.dx;
 
@@ -1081,6 +1514,7 @@ function loop(){
         p.x>player.x-25&&
         p.x<player.x+player.w+25
       ){
+
         p.y=1000;
         damage(4);
       }
@@ -1109,7 +1543,10 @@ function loop(){
       spawnRifle();
     }
 
+    /* POCISKI GRACZA */
+
     bullets.forEach(b=>{
+
       b.x+=b.vx;
       b.y+=b.vy;
 
@@ -1119,26 +1556,35 @@ function loop(){
         b.y>25&&
         b.y<170
       ){
+
         b.x=-100;
 
-        const damageAmount=(bossPhase===2?2:4)*(b.green?3:1);
+        const damageAmount=
+          (bossPhase===2?2:4)*(b.green?3:1);
+
         bossHP-=damageAmount;
 
         updateHUD();
 
         if(bossHP<=0){
+
           bossHP=0;
 
           if(bossPhase===1){
+
             phaseExplosion();
+
           }else{
+
             win();
           }
         }
       }
 
       minions.forEach(m=>{
+
         if(Math.hypot(b.x-m.x,b.y-m.y)<30){
+
           m.hp=0;
           b.x=-100;
         }
@@ -1146,7 +1592,10 @@ function loop(){
     });
 
     bullets=bullets.filter(b=>
-      b.x>-30&&b.x<W+30&&b.y>-30&&b.y<H+30
+      b.x>-30&&
+      b.x<W+30&&
+      b.y>-30&&
+      b.y<H+30
     );
   }
 
@@ -1157,12 +1606,16 @@ function loop(){
   }
 }
 
-// Sterowanie telefonem – lewo i prawo.
+/* STEROWANIE TELEFONEM */
+
 function holdButton(id,key){
+
   const el=document.getElementById(id);
 
   el.addEventListener("pointerdown",e=>{
+
     e.preventDefault();
+
     keys[key]=true;
     el.setPointerCapture(e.pointerId);
   });
@@ -1179,10 +1632,12 @@ function holdButton(id,key){
 holdButton("leftButton","arrowleft");
 holdButton("rightButton","arrowright");
 
-// Celowanie i ciągłe strzelanie na telefonie.
+/* CELOWANIE I STRZELANIE TELEFONEM */
+
 const aimPad=document.getElementById("aimPad");
 
 function aimFromTouch(e){
+
   const r=aimPad.getBoundingClientRect();
 
   const dx=e.clientX-(r.left+r.width/2);
@@ -1203,23 +1658,27 @@ function aimFromTouch(e){
 }
 
 aimPad.addEventListener("pointerdown",e=>{
+
   e.preventDefault();
 
   aiming=true;
   aimPointer=e.pointerId;
 
   aimPad.setPointerCapture(e.pointerId);
+
   aimFromTouch(e);
   fireBullet();
 });
 
 aimPad.addEventListener("pointermove",e=>{
+
   if(!aiming||e.pointerId!==aimPointer)return;
 
   aimFromTouch(e);
 });
 
 function stopAim(){
+
   aiming=false;
   aimPointer=null;
 }
@@ -1228,7 +1687,10 @@ aimPad.addEventListener("pointerup",stopAim);
 aimPad.addEventListener("pointercancel",stopAim);
 aimPad.addEventListener("lostpointercapture",stopAim);
 
+/* AUTOMATYCZNE STRZELANIE NA TELEFONIE */
+
 function mobileFireLoop(){
+
   if(aiming&&boss&&running&&!gameOver&&transition===0){
     fireBullet();
   }
@@ -1238,9 +1700,12 @@ function mobileFireLoop(){
 
 mobileFireLoop();
 
-// Rejestracja PWA – Service Worker
+/* SERVICE WORKER - PWA */
+
 if("serviceWorker" in navigator){
+
   window.addEventListener("load",()=>{
+
     navigator.serviceWorker.register("./sw.js")
       .then(registration=>{
         console.log("PWA aktywne:",registration.scope);
@@ -1250,6 +1715,7 @@ if("serviceWorker" in navigator){
       });
   });
 }
+
 </script>
 </body>
 </html>
