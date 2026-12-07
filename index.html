@@ -357,6 +357,11 @@ button{
       </p>
 
       <p>
+        <b>🌋 LAWA:</b>
+        Nie stój w jednym miejscu dłużej niż 5 sekund!
+      </p>
+
+      <p>
         <b>👑 OSTATECZNA WALKA:</b>
         Zbierz 20 kup, aby obudzić Króla Kupy.
         Pokonaj obie jego fazy!
@@ -393,6 +398,15 @@ const difficultyMultipliers={
   hell:1.66
 };
 
+/* Większa trudność = krótsze czasy oczekiwania */
+
+function difficultyTime(base){
+  return Math.max(
+    1,
+    Math.round(base/difficultyMultipliers[difficulty])
+  );
+}
+
 function setDifficulty(level){
   difficulty=level;
 
@@ -426,6 +440,13 @@ let bossPoops=[];
 let mountains=[];
 let minions=[];
 let healingPoops=[];
+let lavaBursts=[];
+
+/* LICZNIK STANIA W MIEJSCU */
+
+let stationaryFrames=0;
+let stationaryAnchorX=430;
+const STATIONARY_LIMIT=300;
 
 let rifle=null;
 let hasRifle=false;
@@ -472,7 +493,7 @@ let animationId=null;
 
 function resetBossShooting(){
   bossShootState="waiting";
-  bossShootTimer=150;
+  bossShootTimer=difficultyTime(150);
   bossShotsLeft=0;
 }
 
@@ -487,6 +508,10 @@ function startGame(){
 
   player.hp=100;
   player.x=430;
+
+  stationaryFrames=0;
+  stationaryAnchorX=player.x;
+  lavaBursts=[];
 
   score=0;
   bossHP=240;
@@ -809,7 +834,7 @@ function secondPhase(){
   minions=[];
 
   attack=null;
-  nextAttack=frame+100;
+  nextAttack=frame+difficultyTime(100);
   bossDir=1;
 
   resetBossShooting();
@@ -888,7 +913,7 @@ function beginAttack(){
       type,
       side:Math.random()<0.5?"left":"right",
       phase:"warning",
-      timer:90
+      timer:difficultyTime(90)
     };
 
   }else{
@@ -897,7 +922,7 @@ function beginAttack(){
       type,
       x:100+Math.random()*650,
       phase:"warning",
-      timer:80
+      timer:difficultyTime(80)
     };
   }
 }
@@ -912,7 +937,9 @@ function updateAttack(){
 
     attack.phase="active";
 
-    attack.timer=attack.type==="flood"?110:65;
+    attack.timer=attack.type==="flood"
+      ?difficultyTime(110)
+      :difficultyTime(65);
   }
 
   if(attack.phase==="active"){
@@ -923,11 +950,13 @@ function updateAttack(){
         ?player.x<450
         :player.x>450;
 
-      if(inArea&&frame%18===0)damage(6);
+      if(inArea&&frame%difficultyTime(18)===0){
+        damage(6);
+      }
 
     }else if(
       Math.abs(player.x+player.w/2-attack.x)<85&&
-      frame%15===0
+      frame%difficultyTime(15)===0
     ){
 
       damage(9);
@@ -937,7 +966,10 @@ function updateAttack(){
   if(attack&&attack.timer<=0&&attack.phase==="active"){
 
     attack=null;
-    nextAttack=frame+120+Math.random()*100;
+
+    nextAttack=frame+difficultyTime(
+      120+Math.random()*100
+    );
   }
 }
 
@@ -1260,6 +1292,91 @@ function drawMinions(){
   });
 }
 
+/* NOWA MECHANIKA: LAWA PO 5 SEKUNDACH STANIA */
+
+function updateStationaryLava(){
+
+  if(!running||gameOver)return;
+
+  if(Math.abs(player.x-stationaryAnchorX)<1){
+
+    stationaryFrames++;
+
+  }else{
+
+    stationaryAnchorX=player.x;
+    stationaryFrames=0;
+  }
+
+  if(stationaryFrames>=STATIONARY_LIMIT){
+
+    stationaryFrames=0;
+    stationaryAnchorX=player.x;
+
+    lavaBursts.push({
+      x:player.x+player.w/2,
+      y:570,
+      life:45,
+      maxLife:45
+    });
+
+    /* 35% ze 100 punktów zdrowia */
+
+    damage(35);
+  }
+}
+
+function updateLavaBursts(){
+
+  lavaBursts.forEach(lava=>{
+    lava.life--;
+  });
+
+  lavaBursts=lavaBursts.filter(lava=>lava.life>0);
+}
+
+function drawLavaBursts(){
+
+  lavaBursts.forEach(lava=>{
+
+    const progress=1-lava.life/lava.maxLife;
+    const height=100*(1-progress);
+
+    ctx.save();
+
+    ctx.globalAlpha=Math.min(1,lava.life/12+0.25);
+
+    ctx.fillStyle="#b51f12";
+
+    ctx.beginPath();
+    ctx.moveTo(lava.x-48,580);
+    ctx.lineTo(lava.x-32,570-height*0.45);
+    ctx.lineTo(lava.x-12,580-height);
+    ctx.lineTo(lava.x+5,570-height*0.65);
+    ctx.lineTo(lava.x+25,580-height*0.9);
+    ctx.lineTo(lava.x+45,580);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle="#ff8a16";
+
+    ctx.beginPath();
+    ctx.ellipse(
+      lava.x,
+      575-height*0.25,
+      29,
+      Math.max(8,height*0.35),
+      0,0,Math.PI*2
+    );
+    ctx.fill();
+
+    ctx.font="32px Arial";
+    ctx.fillText("🔥",lava.x-16,560-height*0.3);
+
+    ctx.restore();
+  });
+}
+
 /* EFEKT WYBUCHU */
 
 function drawExplosion(){
@@ -1329,12 +1446,12 @@ function updateBossShooting(){
 
     if(bossShotsLeft>0){
 
-      bossShootTimer=18;
+      bossShootTimer=difficultyTime(18);
 
     }else{
 
       bossShootState="waiting";
-      bossShootTimer=150;
+      bossShootTimer=difficultyTime(150);
     }
   }
 }
@@ -1372,6 +1489,7 @@ function draw(){
     ctx.fillText(b.green?"💚":"💨",b.x-12,b.y+10);
   });
 
+  drawLavaBursts();
   drawPlayer();
 
   if(boss)drawBoss();
@@ -1400,6 +1518,11 @@ function loop(){
   }
 
   player.x=Math.max(0,Math.min(W-player.w,player.x));
+
+  /* LICZNIK STANIA I EFEKTY LAWY */
+
+  updateStationaryLava();
+  updateLavaBursts();
 
   /* ZWYKŁA ROZGRYWKA */
 
