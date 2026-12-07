@@ -4,7 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17121b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <title>Wielki Pożeracz</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 
 <style>
 *{box-sizing:border-box}
@@ -239,6 +247,8 @@ let bossShootState="waiting";
 let bossShootTimer=150;
 let bossShotsLeft=0;
 
+let animationId=null;
+
 function resetBossShooting(){
   bossShootState="waiting";
   bossShootTimer=150;
@@ -246,6 +256,11 @@ function resetBossShooting(){
 }
 
 function startGame(){
+  if(animationId!==null){
+    cancelAnimationFrame(animationId);
+    animationId=null;
+  }
+
   player.hp=100;
   player.x=430;
 
@@ -288,7 +303,7 @@ function startGame(){
   document.getElementById("panel").innerHTML="";
 
   updateHUD();
-  requestAnimationFrame(loop);
+  animationId=requestAnimationFrame(loop);
 }
 
 document.addEventListener("keydown",e=>{
@@ -347,6 +362,11 @@ function lose(){
   running=false;
   gameOver=true;
   stopAim();
+
+  if(animationId!==null){
+    cancelAnimationFrame(animationId);
+    animationId=null;
+  }
 
   document.getElementById("overlay").style.display="flex";
 
@@ -486,7 +506,7 @@ function startBoss(){
 function resumeBoss(){
   document.getElementById("overlay").style.display="none";
   running=true;
-  requestAnimationFrame(loop);
+  animationId=requestAnimationFrame(loop);
 }
 
 function secondPhase(){
@@ -535,6 +555,11 @@ function win(){
   running=false;
   gameOver=true;
   stopAim();
+
+  if(animationId!==null){
+    cancelAnimationFrame(animationId);
+    animationId=null;
+  }
 
   document.getElementById("overlay").style.display="flex";
 
@@ -956,6 +981,7 @@ function draw(){
 }
 
 function loop(){
+  animationId=null;
   if(!running)return;
 
   frame++;
@@ -1033,7 +1059,7 @@ function loop(){
       updateExplosion();
       draw();
 
-      if(running)requestAnimationFrame(loop);
+      if(running)animationId=requestAnimationFrame(loop);
       return;
     }
 
@@ -1075,7 +1101,6 @@ function loop(){
       updateMinions();
     }
 
-    // Karabin pojawia się przy połowie życia pierwszej fazy.
     if(
       bossPhase===1&&
       bossHP<=120&&
@@ -1112,7 +1137,6 @@ function loop(){
         }
       }
 
-      // Pociski mogą też trafiać małe potwory.
       minions.forEach(m=>{
         if(Math.hypot(b.x-m.x,b.y-m.y)<30){
           m.hp=0;
@@ -1129,7 +1153,7 @@ function loop(){
   draw();
 
   if(running){
-    requestAnimationFrame(loop);
+    animationId=requestAnimationFrame(loop);
   }
 }
 
@@ -1204,7 +1228,6 @@ aimPad.addEventListener("pointerup",stopAim);
 aimPad.addEventListener("pointercancel",stopAim);
 aimPad.addEventListener("lostpointercapture",stopAim);
 
-// Ciągłe strzelanie podczas trzymania przycisku celowania.
 function mobileFireLoop(){
   if(aiming&&boss&&running&&!gameOver&&transition===0){
     fireBullet();
@@ -1215,6 +1238,18 @@ function mobileFireLoop(){
 
 mobileFireLoop();
 
+// Rejestracja PWA – Service Worker
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration=>{
+        console.log("PWA aktywne:",registration.scope);
+      })
+      .catch(error=>{
+        console.error("Błąd Service Workera:",error);
+      });
+  });
+}
 </script>
 </body>
 </html>
